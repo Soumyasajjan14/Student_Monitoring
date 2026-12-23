@@ -13,9 +13,14 @@ REST API Endpoints:
 from contextlib import asynccontextmanager
 import os
 from pathlib import Path
+import sys
 import tempfile
 from typing import Optional
 import uuid
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,7 +41,6 @@ from backend.database import (
 )
 from backend.ml_service import classifier_service
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 IS_VERCEL = bool(os.environ.get("VERCEL"))
 FRONTEND_DIR = BASE_DIR / "frontend"
 UPLOADS_DIR = (Path(tempfile.gettempdir()) / "smartcampus" / "uploads") if IS_VERCEL else (BASE_DIR / "uploads")

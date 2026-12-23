@@ -1,2 +1,16 @@
+[project]
+name = "smartcampus-student-monitoring"
+version = "1.0.0"
+description = "SmartCampus Student Monitoring & Grievance Management System"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "scikit-learn==1.6.1",
+    "joblib>=1.4.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7.0",
+]
+
 [tool.vercel]
 entrypoint = "backend.main:app"
