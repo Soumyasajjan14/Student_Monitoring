@@ -11,7 +11,9 @@ REST API Endpoints:
 """
 
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
+import tempfile
 from typing import Optional
 import uuid
 
@@ -35,8 +37,9 @@ from backend.database import (
 from backend.ml_service import classifier_service
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+IS_VERCEL = bool(os.environ.get("VERCEL"))
 FRONTEND_DIR = BASE_DIR / "frontend"
-UPLOADS_DIR = BASE_DIR / "uploads"
+UPLOADS_DIR = (Path(tempfile.gettempdir()) / "smartcampus" / "uploads") if IS_VERCEL else (BASE_DIR / "uploads")
 
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}

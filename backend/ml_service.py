@@ -10,7 +10,9 @@ import joblib
 
 from backend.train_models import (
     DEPARTMENT_MODEL_PATH,
+    TRAINING_DATA,
     URGENCY_MODEL_PATH,
+    build_classifier,
     train_and_save,
 )
 
@@ -108,11 +110,28 @@ class GrievanceClassifierService:
         self.urgency_model = None
         self.load_models()
 
+    def _train_in_memory(self) -> None:
+        texts = [row[0] for row in TRAINING_DATA]
+        departments = [row[1] for row in TRAINING_DATA]
+        urgencies = [row[2] for row in TRAINING_DATA]
+
+        dept_model = build_classifier()
+        dept_model.fit(texts, departments)
+        urg_model = build_classifier()
+        urg_model.fit(texts, urgencies)
+
+        self.dept_model = dept_model
+        self.urgency_model = urg_model
+
     def load_models(self) -> None:
-        if not Path(DEPARTMENT_MODEL_PATH).exists() or not Path(URGENCY_MODEL_PATH).exists():
-            train_and_save()
-        self.dept_model = joblib.load(DEPARTMENT_MODEL_PATH)
-        self.urgency_model = joblib.load(URGENCY_MODEL_PATH)
+        try:
+            if not Path(DEPARTMENT_MODEL_PATH).exists() or not Path(URGENCY_MODEL_PATH).exists():
+                train_and_save()
+            self.dept_model = joblib.load(DEPARTMENT_MODEL_PATH)
+            self.urgency_model = joblib.load(URGENCY_MODEL_PATH)
+        except Exception:
+            # Graceful fallback for read-only serverless environments or wheel version mismatches
+            self._train_in_memory()
 
     def predict(self, complaint_text: str, selected_language: Optional[str] = None) -> Dict[str, Any]:
         """Classify complaint department, urgency, language, confidence, and assigned unit."""

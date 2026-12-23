@@ -4,12 +4,15 @@ All queries use parameterized SQL statements to prevent SQL injection.
 """
 
 from datetime import datetime
+import os
 from pathlib import Path
 import sqlite3
+import tempfile
 from typing import Any, Dict, List, Optional
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DATA_DIR = (Path(tempfile.gettempdir()) / "smartcampus") if IS_VERCEL else (BASE_DIR / "data")
 DB_PATH = DATA_DIR / "smartcampus.db"
 
 DEPARTMENTS = [
@@ -144,8 +147,20 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+_db_initialized = False
+
+
+def ensure_db_ready(seed_if_empty: bool = True) -> None:
+    """Lazily initialize the database (important for serverless cold starts)."""
+    global _db_initialized
+    if not _db_initialized or not DB_PATH.exists():
+        init_db(seed_if_empty=seed_if_empty)
+        _db_initialized = True
+
+
 def init_db(seed_if_empty: bool = True) -> None:
     """Create complaints table if it does not exist and optionally seed sample data."""
+    global _db_initialized
     conn = get_connection()
     try:
         conn.execute(
@@ -172,6 +187,7 @@ def init_db(seed_if_empty: bool = True) -> None:
             count = conn.execute("SELECT COUNT(*) FROM complaints").fetchone()[0]
             if count == 0:
                 seed_sample_data(conn)
+        _db_initialized = True
     finally:
         conn.close()
 
@@ -180,6 +196,7 @@ def seed_sample_data(conn: Optional[sqlite3.Connection] = None) -> int:
     """Insert sample student complaint records if their ticket_no is missing."""
     owns_conn = conn is None
     if owns_conn:
+        ensure_db_ready(seed_if_empty=False)
         conn = get_connection()
     try:
         now = get_timestamp()
@@ -239,6 +256,7 @@ def create_complaint(
     status: str = "Assigned to Department",
 ) -> Dict[str, Any]:
     """Insert a new student complaint and return the created row."""
+    ensure_db_ready(seed_if_empty=True)
     conn = get_connection()
     try:
         ticket_no = generate_next_ticket_no(conn)
@@ -280,6 +298,7 @@ def list_complaints(
     search: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """Retrieve complaints with optional parameterized filters."""
+    ensure_db_ready(seed_if_empty=True)
     conn = get_connection()
     try:
         clauses: List[str] = []
@@ -313,6 +332,7 @@ def list_complaints(
 
 def get_dashboard_metrics() -> Dict[str, Any]:
     """Compute live summary KPIs and per-department active/total counts from SQLite."""
+    ensure_db_ready(seed_if_empty=True)
     conn = get_connection()
     try:
         total = conn.execute("SELECT COUNT(*) FROM complaints").fetchone()[0]
@@ -380,6 +400,7 @@ def update_complaint_status(ticket_identifier: str, new_status: str) -> Optional
     if new_status not in VALID_STATUSES:
         raise ValueError(f"Invalid status. Allowed values: {', '.join(VALID_STATUSES)}")
 
+    ensure_db_ready(seed_if_empty=True)
     conn = get_connection()
     try:
         updated_at = get_timestamp()
@@ -413,6 +434,7 @@ def update_complaint_status(ticket_identifier: str, new_status: str) -> Optional
 
 def clear_all_complaints() -> List[str]:
     """Delete all complaint rows and return any stored evidence image paths."""
+    ensure_db_ready(seed_if_empty=False)
     conn = get_connection()
     try:
         rows = conn.execute(
