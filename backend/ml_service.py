@@ -4,9 +4,9 @@ Loads the two trained Scikit-learn models (department and urgency) using joblib,
 and automatically trains them on first startup if model files are missing.
 """
 
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
-import joblib
 
 from backend.train_models import (
     DEPARTMENT_MODEL_PATH,
@@ -15,6 +15,8 @@ from backend.train_models import (
     build_classifier,
     train_and_save,
 )
+
+IS_VERCEL = bool(os.environ.get("VERCEL"))
 
 # Default assigned unit per department + keyword-based sub-unit routing
 DEPARTMENT_UNITS: Dict[str, str] = {
@@ -108,7 +110,7 @@ class GrievanceClassifierService:
     def __init__(self) -> None:
         self.dept_model = None
         self.urgency_model = None
-        self.load_models()
+        self.last_error: Optional[str] = None
 
     def _train_in_memory(self) -> None:
         texts = [row[0] for row in TRAINING_DATA]
@@ -124,12 +126,25 @@ class GrievanceClassifierService:
         self.urgency_model = urg_model
 
     def load_models(self) -> None:
+        if self.dept_model is not None and self.urgency_model is not None:
+            return
         try:
-            if not Path(DEPARTMENT_MODEL_PATH).exists() or not Path(URGENCY_MODEL_PATH).exists():
+            import joblib
+
+            dept_exists = Path(DEPARTMENT_MODEL_PATH).exists()
+            urg_exists = Path(URGENCY_MODEL_PATH).exists()
+            if dept_exists and urg_exists:
+                self.dept_model = joblib.load(DEPARTMENT_MODEL_PATH)
+                self.urgency_model = joblib.load(URGENCY_MODEL_PATH)
+            elif not IS_VERCEL:
                 train_and_save()
-            self.dept_model = joblib.load(DEPARTMENT_MODEL_PATH)
-            self.urgency_model = joblib.load(URGENCY_MODEL_PATH)
-        except Exception:
+                self.dept_model = joblib.load(DEPARTMENT_MODEL_PATH)
+                self.urgency_model = joblib.load(URGENCY_MODEL_PATH)
+            else:
+                self._train_in_memory()
+            self.last_error = None
+        except Exception as exc:
+            self.last_error = str(exc)
             # Graceful fallback for read-only serverless environments or wheel version mismatches
             self._train_in_memory()
 

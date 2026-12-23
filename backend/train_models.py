@@ -8,11 +8,6 @@ TF-IDF FeatureUnion pipeline with LogisticRegression.
 """
 
 from pathlib import Path
-import joblib
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_val_score, StratifiedKFold
-from sklearn.pipeline import FeatureUnion, Pipeline
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "models"
@@ -304,8 +299,12 @@ TRAINING_DATA = [
 ]
 
 
-def build_classifier() -> Pipeline:
+def build_classifier():
     """Create a multilingual-friendly TF-IDF + LogisticRegression pipeline."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import FeatureUnion, Pipeline
+
     features = FeatureUnion([
         (
             "word",
@@ -341,6 +340,9 @@ def build_classifier() -> Pipeline:
 
 
 def train_and_save() -> None:
+    import joblib
+    from sklearn.model_selection import cross_val_score, StratifiedKFold
+
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     texts = [row[0] for row in TRAINING_DATA]

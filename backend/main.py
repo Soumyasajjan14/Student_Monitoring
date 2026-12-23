@@ -41,15 +41,23 @@ IS_VERCEL = bool(os.environ.get("VERCEL"))
 FRONTEND_DIR = BASE_DIR / "frontend"
 UPLOADS_DIR = (Path(tempfile.gettempdir()) / "smartcampus" / "uploads") if IS_VERCEL else (BASE_DIR / "uploads")
 
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+try:
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
 ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-    init_db(seed_if_empty=True)
-    classifier_service.load_models()
+    try:
+        UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    try:
+        init_db(seed_if_empty=True)
+    except Exception:
+        pass
     yield
 
 
@@ -88,6 +96,7 @@ def _save_upload(filename: str, content: bytes) -> str:
             detail="Unsupported image format. Please upload PNG, JPG, JPEG, WEBP, or GIF.",
         )
 
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     unique_name = f"evidence_{uuid.uuid4().hex[:12]}{suffix}"
     target = UPLOADS_DIR / unique_name
     target.write_bytes(content)
@@ -99,11 +108,14 @@ def health_check():
     return {
         "status": "ok",
         "service": "SmartCampus Student Monitoring System",
+        "environment": "vercel" if IS_VERCEL else "local",
         "departments": DEPARTMENTS,
+        "frontend_found": FRONTEND_DIR.exists(),
         "models_loaded": (
             classifier_service.dept_model is not None
             and classifier_service.urgency_model is not None
         ),
+        "model_note": classifier_service.last_error,
     }
 
 
@@ -258,11 +270,36 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
-# Mount static assets and serve frontend SPA
-app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
-app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+# Mount static assets safely and serve frontend SPA
+try:
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
+except Exception:
+    pass
+
+if FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+@app.get("/uploads/{filename}")
+def serve_upload_fallback(filename: str):
+    target = UPLOADS_DIR / Path(filename).name
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Uploaded image not found.")
+    return FileResponse(target)
+
+
+@app.get("/static/{file_path:path}")
+def serve_static_fallback(file_path: str):
+    target = (FRONTEND_DIR / file_path).resolve()
+    if not str(target).startswith(str(FRONTEND_DIR.resolve())) or not target.is_file():
+        raise HTTPException(status_code=404, detail="Static file not found.")
+    return FileResponse(target)
 
 
 @app.get("/")
 def serve_index():
-    return FileResponse(FRONTEND_DIR / "index.html")
+    index_path = FRONTEND_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="Frontend index.html is missing from deployment bundle.")
+    return FileResponse(index_path)
