@@ -1,0 +1,26 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime data & uploaded photos
+data/*.db
+data/*.db-journal
+data/*.db-wal
+uploads/*
+!uploads/.gitkeep
+
+# IDE / tool folders
+.qoder/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

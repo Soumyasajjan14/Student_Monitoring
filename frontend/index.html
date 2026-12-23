@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCampus – Student Monitoring &amp; Grievance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Dark Navy-Blue Gradient Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.14)" />
+            <path d="M20 8L6 15L20 22L34 15L20 8Z" fill="#FFFFFF" />
+            <path d="M11 18.5V26.2C11 28.4 15 31 20 31C25 31 29 28.4 29 26.2V18.5L20 23L11 18.5Z" fill="#93C5FD" />
+            <path d="M33 16.5V26" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+            <circle cx="33" cy="27.2" r="1.8" fill="#4ADE80" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-badge-row">
+            <span class="college-pill">National Institute of Technology &amp; Management</span>
+            <span class="live-pill"><span class="live-dot"></span>Live AI Monitoring</span>
+          </div>
+          <h1>SmartCampus – Student Monitoring System</h1>
+          <p class="subtitle">Accessible Multilingual Student Support &amp; Academic Monitoring Portal</p>
+        </div>
+      </div>
+
+      <div class="header-contacts">
+        <div class="contact-card">
+          <span class="contact-label">Student Support Helpline</span>
+          <span class="contact-value">1800-425-7267 (24×7 Toll-Free)</span>
+        </div>
+        <div class="contact-card">
+          <span class="contact-label">Admin Grievance Cell</span>
+          <span class="contact-value">admin@smartcampus.edu.in</span>
+          <span class="contact-sub">Dean Student Welfare · +91 80-2345-6789</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Two-Panel Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Student Grievance Kiosk -->
+    <section class="kiosk-panel card" aria-labelledby="kiosk-title">
+      <div class="panel-header">
+        <div class="panel-icon blue-tint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+          </svg>
+        </div>
+        <div>
+          <h2 id="kiosk-title">Student Grievance Kiosk</h2>
+          <p class="panel-subtitle">Voice, text, or photo complaint intake with AI department routing</p>
+        </div>
+      </div>
+
+      <form id="grievanceForm" novalidate>
+        <!-- Language Selection -->
+        <div class="form-group">
+          <label class="field-label">Select Language / भाषा / ಭಾಷೆ</label>
+          <div class="language-tabs" role="radiogroup" aria-label="Complaint language">
+            <button type="button" class="lang-btn active" data-lang="English" data-speech="en-IN" aria-pressed="true">
+              English
+            </button>
+            <button type="button" class="lang-btn" data-lang="Kannada" data-speech="kn-IN" aria-pressed="false">
+              ಕನ್ನಡ
+            </button>
+            <button type="button" class="lang-btn" data-lang="Hindi" data-speech="hi-IN" aria-pressed="false">
+              हिंदी
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Student Details -->
+        <div class="student-meta-grid">
+          <div class="form-group">
+            <label for="studentName" class="field-label">Student Name <span class="opt">(optional)</span></label>
+            <input
+              type="text"
+              id="studentName"
+              name="student_name"
+              class="text-input"
+              placeholder="e.g. Aarav Sharma"
+              maxlength="100"
+            />
+          </div>
+          <div class="form-group">
+            <label for="studentId" class="field-label">Student ID / USN <span class="opt">(optional)</span></label>
+            <input
+              type="text"
+              id="studentId"
+              name="student_id"
+              class="text-input"
+              placeholder="e.g. 2024CS014"
+              maxlength="40"
+            />
+          </div>
+        </div>
+
+        <!-- Input Method Buttons -->
+        <div class="form-group">
+          <label class="field-label">Choose Input Method</label>
+          <div class="input-methods">
+            <button type="button" id="voiceBtn" class="method-btn voice-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <span>Tap to Speak</span>
+            </button>
+
+            <button type="button" id="typeBtn" class="method-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+              </svg>
+              <span>Write / Type</span>
+            </button>
+
+            <button type="button" id="cameraBtn" class="method-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>Camera Upload</span>
+            </button>
+          </div>
+          <input
+            type="file"
+            id="evidenceInput"
+            name="evidence_image"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+          <p id="voiceStatus" class="helper-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Complaint Text Area -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="complaintText" class="field-label">Describe Your Complaint</label>
+            <span id="charCount" class="char-count">0 / 1500</span>
+          </div>
+          <textarea
+            id="complaintText"
+            name="complaint"
+            class="complaint-textarea"
+            rows="5"
+            maxlength="1500"
+            placeholder="Speak or type your student complaint here..."
+            required
+          ></textarea>
+          <p id="formError" class="form-error" role="alert"></p>
+        </div>
+
+        <!-- Uploaded Evidence Preview -->
+        <div id="evidencePreviewBox" class="evidence-preview hidden">
+          <img id="evidenceThumb" src="" alt="Uploaded complaint evidence preview" />
+          <div class="evidence-meta">
+            <span id="evidenceFileName" class="evidence-name">photo.jpg</span>
+            <span class="evidence-sub">Attached as evidence photo</span>
+          </div>
+          <button type="button" id="removeEvidenceBtn" class="btn-icon-remove" title="Remove photo" aria-label="Remove uploaded photo">
+            ✕
+          </button>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submitBtn" class="btn-submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M22 2 11 13" />
+            <path d="M22 2 15 22l-4-9-9-4 20-7z" />
+          </svg>
+          <span>Submit &amp; Route to Department</span>
+        </button>
+      </form>
+
+      <!-- Submission Confirmation Card -->
+      <div id="submissionResult" class="result-card hidden" role="status" aria-live="polite">
+        <div class="result-header">
+          <span class="result-check">✓</span>
+          <div>
+            <h3>Complaint Submitted &amp; Routed</h3>
+            <p>Ticket generated and queued for resolution</p>
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="res-label">Ticket Number</span>
+            <span id="resTicketNo" class="res-value ticket-highlight">STU-2009</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Detected Language</span>
+            <span id="resLanguage" class="res-value">English</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Assigned Department</span>
+            <span id="resDepartment" class="res-value">Academics</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Predicted Urgency</span>
+            <span id="resUrgency" class="urgency-badge medium">Medium</span>
+          </div>
+          <div class="result-item full-span">
+            <span class="res-label">Assigned Unit &amp; ML Confidence</span>
+            <span id="resUnit" class="res-value-sm">Classroom AV &amp; Facilities Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Sample Complaints -->
+      <div class="quick-samples">
+        <span class="samples-label">Try quick examples:</span>
+        <div class="sample-chips">
+          <button type="button" class="sample-chip" data-lang="English" data-text="Teacher is not taking classes regularly and syllabus is incomplete.">Academics</button>
+          <button type="button" class="sample-chip" data-lang="English" data-text="Incorrect marks displayed in examination results for semester 4.">Examination</button>
+          <button type="button" class="sample-chip" data-lang="English" data-text="Hostel bathroom is very dirty and drinking water is not clean.">Hostel</button>
+          <button type="button" class="sample-chip" data-lang="English" data-text="Fee payment is deducted from bank account but not updated on portal.">Fees</button>
+          <button type="button" class="sample-chip" data-lang="Hindi" data-text="मेरे परीक्षा परिणाम गलत दिखाई दे रहे हैं">हिंदी</button>
+          <button type="button" class="sample-chip" data-lang="Kannada" data-text="ಹಾಸ್ಟೆಲ್‌ನಲ್ಲಿ ಕುಡಿಯುವ ನೀರು ಸ್ವಚ್ಛವಾಗಿಲ್ಲ">ಕನ್ನಡ</button>
+        </div>
+      </div>
+
+      <!-- Workflow Reference -->
+      <div class="workflow-guide">
+        <span class="samples-label">Resolution Pipeline:</span>
+        <div class="workflow-steps-mini">
+          <span>Open</span>
+          <span class="arrow">→</span>
+          <span>Assigned</span>
+          <span class="arrow">→</span>
+          <span>In Progress</span>
+          <span class="arrow">→</span>
+          <span class="done-step">Solved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Student Monitoring Dashboard -->
+    <section class="dashboard-panel" aria-labelledby="dashboard-title">
+      <!-- Dashboard Title & Utility Bar -->
+      <div class="dashboard-topbar card">
+        <div>
+          <h2 id="dashboard-title">Student Department Monitoring &amp; Resolution Pipeline</h2>
+          <p class="panel-subtitle">Real-time SQLite analytics &amp; ML-classified grievance tracking across all 7 campus departments</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="refreshBtn" class="btn-secondary" title="Refresh data from server">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            Refresh
+          </button>
+          <button type="button" id="seedBtn" class="btn-secondary" title="Restore sample student complaints">
+            Load Samples
+          </button>
+          <button type="button" id="clearAllBtn" class="btn-danger-outline" title="Clear all complaint records">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Four Statistical KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card card kpi-total">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Complaints</span>
+            <span class="kpi-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
+          </div>
+          <div id="statTotal" class="kpi-value">0</div>
+          <p class="kpi-foot">All logged student tickets</p>
+        </article>
+
+        <article class="kpi-card card kpi-progress">
+          <div class="kpi-top">
+            <span class="kpi-label">In Progress / Assigned</span>
+            <span class="kpi-icon indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+          </div>
+          <div id="statInProgress" class="kpi-value">0</div>
+          <p class="kpi-foot">Active department resolution</p>
+        </article>
+
+        <article class="kpi-card card kpi-urgent">
+          <div class="kpi-top">
+            <span class="kpi-label">High Urgency Active</span>
+            <span class="kpi-icon red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+          </div>
+          <div id="statHighUrgency" class="kpi-value red-text">0</div>
+          <p class="kpi-foot">Requires immediate action</p>
+        </article>
+
+        <article class="kpi-card card kpi-solved">
+          <div class="kpi-top">
+            <span class="kpi-label">Solved Tickets</span>
+            <span class="kpi-icon green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+          </div>
+          <div id="statSolved" class="kpi-value green-text">0</div>
+          <p id="statSolvedRate" class="kpi-foot">0% resolution rate</p>
+        </article>
+      </div>
+
+      <!-- Horizontal Bar Chart: Live Complaints by Student Department -->
+      <div class="card chart-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Live Complaints by Student Department</h3>
+            <p class="section-subtitle">Active (unsolved) complaints routed to each academic &amp; campus unit</p>
+          </div>
+          <span id="activeTotalBadge" class="badge-outline">0 Active Tickets</span>
+        </div>
+        <div id="departmentChart" class="dept-chart" role="img" aria-label="Horizontal bar chart of active complaints by student department">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Filter Buttons & Complaint Monitoring Table -->
+      <div class="card table-card">
+        <div class="table-controls">
+          <div class="filter-bar" id="departmentFilters" role="tablist" aria-label="Filter complaints by department">
+            <button type="button" class="filter-btn active" data-dept="All Departments">All Departments</button>
+            <button type="button" class="filter-btn" data-dept="Academics">Academics</button>
+            <button type="button" class="filter-btn" data-dept="Examination">Examination</button>
+            <button type="button" class="filter-btn" data-dept="Administration">Administration</button>
+            <button type="button" class="filter-btn" data-dept="Hostel">Hostel</button>
+            <button type="button" class="filter-btn" data-dept="Library">Library</button>
+            <button type="button" class="filter-btn" data-dept="Accounts & Fees">Accounts &amp; Fees</button>
+            <button type="button" class="filter-btn" data-dept="Placement & Training">Placement &amp; Training</button>
+          </div>
+
+          <div class="search-status-row">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search ticket ID, complaint, student, or unit..."
+              />
+            </div>
+            <select id="statusFilterSelect" class="status-filter-select" aria-label="Filter by workflow status">
+              <option value="all">All Stages</option>
+              <option value="Open">Open</option>
+              <option value="Assigned to Department">Assigned to Department</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Solved">Solved</option>
+            </select>
+            <span id="tableCountBadge" class="table-count">0 tickets</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="monitoring-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Student Complaint</th>
+                <th>Routed Department &amp; Unit</th>
+                <th>Urgency</th>
+                <th>Resolution Process Stage</th>
+                <th>Update Stage</th>
+              </tr>
+            </thead>
+            <tbody id="complaintsTableBody">
+              <!-- Dynamically rendered by app.js -->
+            </tbody>
+          </table>
+          <div id="emptyState" class="empty-state hidden">
+            <p class="empty-title">No student complaints found</p>
+            <p class="empty-sub">Submit a grievance from the left kiosk or adjust your department/search filters.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>SmartCampus – Student Monitoring &amp; Grievance Management System · Powered by FastAPI, SQLite &amp; Scikit-learn ML</p>
+  </footer>
+
+  <!-- Evidence Image Modal -->
+  <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="modalTitle">Attached Evidence Photo</h3>
+        <button type="button" id="closeModalBtn" class="btn-icon-remove" aria-label="Close image preview">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImage" src="" alt="Complaint evidence attachment" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
