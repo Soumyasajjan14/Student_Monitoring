@@ -39,6 +39,7 @@ from backend.database import (
     seed_sample_data,
     update_complaint_status,
 )
+from backend.academic import bootstrap_admin, router as academic_router, set_upload_root
 from backend.ml_service import classifier_service
 
 IS_VERCEL = bool(os.environ.get("VERCEL"))
@@ -49,6 +50,7 @@ try:
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 except OSError:
     pass
+set_upload_root(UPLOADS_DIR)
 ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 
@@ -60,6 +62,7 @@ async def lifespan(_app: FastAPI):
         pass
     try:
         init_db(seed_if_empty=True)
+        bootstrap_admin()
     except Exception:
         pass
     yield
@@ -71,6 +74,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.include_router(academic_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -101,10 +105,12 @@ def _save_upload(filename: str, content: bytes) -> str:
         )
 
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    evidence_dir = UPLOADS_DIR / "evidence"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     unique_name = f"evidence_{uuid.uuid4().hex[:12]}{suffix}"
-    target = UPLOADS_DIR / unique_name
+    target = evidence_dir / unique_name
     target.write_bytes(content)
-    return f"/uploads/{unique_name}"
+    return f"/uploads/evidence/{unique_name}"
 
 
 @app.get("/api/health")
@@ -241,8 +247,12 @@ def api_update_status(ticket_id: str, payload: StatusUpdateRequest):
 def api_clear_complaints():
     image_paths = clear_all_complaints()
     for rel_path in image_paths:
-        filename = Path(rel_path).name
-        file_path = UPLOADS_DIR / filename
+        relative_path = str(rel_path).replace("\\", "/").removeprefix("/uploads/").removeprefix("uploads/")
+        file_path = (UPLOADS_DIR / relative_path).resolve()
+        try:
+            file_path.relative_to(UPLOADS_DIR.resolve())
+        except ValueError:
+            continue
         if file_path.exists() and file_path.is_file():
             try:
                 file_path.unlink()

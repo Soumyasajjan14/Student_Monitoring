@@ -12,8 +12,9 @@ It features a dark navy-blue institutional monitoring layout with a left-side **
 Sneha Project/
 ├── backend/
 │   ├── __init__.py
-│   ├── main.py              # FastAPI app, REST endpoints, static file serving
-│   ├── database.py          # SQLite schema, parameterized CRUD queries, seed data
+│   ├── main.py              # Existing grievance app plus academic router mounting
+│   ├── academic.py          # Role-based auth, academic APIs, uploads and analytics
+│   ├── database.py          # SQLite schema, parameterized grievance queries, migrations
 │   ├── ml_service.py        # Language detection + Joblib ML inference & unit routing
 │   └── train_models.py      # Trains Department & Urgency Scikit-learn classifiers
 ├── frontend/
@@ -23,7 +24,12 @@ Sneha Project/
 ├── models/
 │   ├── department_model.joblib   # Trained Department classification model
 │   └── urgency_model.joblib      # Trained Urgency classification model
-├── uploads/                 # Uploaded complaint evidence images (auto-created)
+├── uploads/
+│   ├── evidence/            # Complaint evidence photos
+│   ├── assignments/         # Assignment instructions
+│   ├── submissions/         # Student submission files
+│   ├── notes/               # Study note files
+│   └── question_papers/     # PYQ PDFs
 ├── data/
 │   └── smartcampus.db       # SQLite database (auto-created & seeded on first run)
 ├── requirements.txt
@@ -60,6 +66,43 @@ Sneha Project/
 | `PATCH` | `/api/complaints/{ticket_id}/status` | Update status by ticket number (e.g., `STU-2001`) or numeric ID |
 | `DELETE` | `/api/complaints/clear` | Delete all complaint records and uploaded evidence photos |
 | `POST` | `/api/complaints/seed` | Restore the default sample student complaint records |
+
+### Academic APIs
+
+Academic tables are added by idempotent `CREATE TABLE IF NOT EXISTS` operations during the existing database initialization. The existing `complaints` table and its rows are preserved.
+
+| Method | Endpoint | Access / purpose |
+|---|---|---|
+| `POST` | `/api/register` | Public student self-registration |
+| `POST` | `/api/login` | Sign in and receive a bearer access token |
+| `GET` | `/api/profile` | Current authenticated profile |
+| `GET`, `POST` | `/api/users` | Admin account management |
+| `PATCH` | `/api/users/{id}/active` | Admin activate/deactivate account |
+| `GET`, `POST`, `DELETE` | `/api/subjects` | List/create/delete subjects (writes admin-only) |
+| `GET`, `POST`, `DELETE` | `/api/assignments` | List/publish assignments; delete at `/api/assignments/{id}` |
+| `GET` | `/api/assignments/{id}` | Read an assignment |
+| `POST`, `GET` | `/api/submissions` | Student submit; list scoped submissions |
+| `PATCH` | `/api/submissions/{id}/evaluate` | Faculty/admin marks and feedback |
+| `POST`, `GET`, `PATCH`, `DELETE` | `/api/notes` | Upload/list/edit/delete notes (edit/delete at `/api/notes/{id}`) |
+| `POST`, `GET`, `PATCH`, `DELETE` | `/api/question-papers` | Upload/list/edit/delete PYQs (item routes use `/{id}`) |
+| `POST`, `GET` | `/api/attendance` | Mark and list attendance |
+| `GET` | `/api/attendance/summary` | Subject-wise attendance percentages and under-75% flags |
+| `POST`, `GET` | `/api/marks` | Enter and view subject assessment marks |
+| `GET` | `/api/performance` | Scoped marks averages and assignment completion |
+| `GET` | `/api/academic/dashboard` | Role-scoped academic statistics and chart data |
+| `GET` | `/api/files/{kind}/{id}` | Authenticated, role-checked academic file download |
+
+Academic endpoints require `Authorization: Bearer <access_token>` except student registration and login. Students can self-register; faculty/admin accounts are created by an administrator. Uploaded documents are limited to 20 MB, assigned unique filenames, checked against permitted extensions and basic file signatures, and stored on disk rather than in SQLite.
+
+For local admin bootstrap, set secrets before starting the server (PowerShell):
+
+```powershell
+$env:SMARTCAMPUS_SECRET_KEY = "replace-with-a-long-random-secret"
+$env:SMARTCAMPUS_ADMIN_EMAIL = "admin@smartcampus.edu.in"
+$env:SMARTCAMPUS_ADMIN_PASSWORD = "replace-with-a-strong-password"
+```
+
+On startup, the app creates the initial admin only when both admin values are configured and that email does not already exist. Keep these values out of source control. Existing student grievance submission remains available without academic sign-in for backward compatibility.
 
 ---
 
@@ -99,7 +142,11 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 
 ---
 
-## SQLite Database Schema (`complaints`)
+## SQLite Database Schema
+
+The pre-existing `complaints` table is unchanged. Academic migrations add `users`, `students`, `faculty`, `subjects`, `assignments`, `submissions`, `notes`, `question_papers`, `attendance`, and `marks`. They use foreign keys, unique constraints, role/status checks, and query indexes; uploaded file paths are stored in the academic tables.
+
+The original `complaints` table retains these columns:
 
 | Column | Type | Description |
 |---|---|---|

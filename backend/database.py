@@ -144,6 +144,7 @@ def get_connection() -> sqlite3.Connection:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
@@ -179,6 +180,115 @@ def init_db(seed_if_empty: bool = True) -> None:
                 updated_at TEXT NOT NULL,
                 evidence_image TEXT
             )
+            """
+        )
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK (role IN ('admin', 'faculty', 'student')),
+                full_name TEXT NOT NULL,
+                student_number TEXT UNIQUE,
+                department TEXT NOT NULL DEFAULT '',
+                semester INTEGER,
+                active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS students (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+                student_number TEXT NOT NULL UNIQUE,
+                department TEXT NOT NULL,
+                semester INTEGER NOT NULL CHECK (semester BETWEEN 1 AND 12),
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS faculty (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+                department TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS subjects (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                department TEXT NOT NULL,
+                semester INTEGER NOT NULL CHECK (semester BETWEEN 1 AND 12),
+                faculty_id INTEGER REFERENCES faculty(id) ON DELETE SET NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS assignments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+                semester INTEGER NOT NULL,
+                deadline TEXT NOT NULL,
+                instructions_path TEXT,
+                faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+                file_path TEXT NOT NULL,
+                submitted_at TEXT NOT NULL,
+                marks REAL,
+                feedback TEXT NOT NULL DEFAULT '',
+                evaluated_at TEXT,
+                UNIQUE (assignment_id, student_id)
+            );
+            CREATE TABLE IF NOT EXISTS notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+                semester INTEGER NOT NULL,
+                unit INTEGER NOT NULL CHECK (unit > 0),
+                file_path TEXT NOT NULL,
+                faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS question_papers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+                subject_name TEXT NOT NULL,
+                semester INTEGER NOT NULL,
+                exam_year INTEGER NOT NULL,
+                exam_type TEXT NOT NULL CHECK (exam_type IN ('Internal', 'Midterm', 'Semester End')),
+                file_path TEXT NOT NULL,
+                faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS attendance (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+                subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+                faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+                attendance_date TEXT NOT NULL,
+                status TEXT NOT NULL CHECK (status IN ('Present', 'Absent')),
+                UNIQUE (student_id, subject_id, attendance_date)
+            );
+            CREATE TABLE IF NOT EXISTS marks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+                subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+                faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+                assessment_name TEXT NOT NULL,
+                score REAL NOT NULL CHECK (score >= 0),
+                max_score REAL NOT NULL CHECK (max_score > 0 AND score <= max_score),
+                created_at TEXT NOT NULL,
+                UNIQUE (student_id, subject_id, assessment_name)
+            );
+            CREATE INDEX IF NOT EXISTS idx_assignments_subject_deadline ON assignments(subject_id, deadline);
+            CREATE INDEX IF NOT EXISTS idx_submissions_student ON submissions(student_id, assignment_id);
+            CREATE INDEX IF NOT EXISTS idx_notes_subject_semester ON notes(subject_id, semester, unit);
+            CREATE INDEX IF NOT EXISTS idx_question_papers_search ON question_papers(subject_name, semester, exam_year);
+            CREATE INDEX IF NOT EXISTS idx_attendance_student_subject ON attendance(student_id, subject_id, attendance_date);
+            CREATE INDEX IF NOT EXISTS idx_marks_student_subject ON marks(student_id, subject_id);
             """
         )
         conn.commit()

@@ -50,8 +50,48 @@
     </div>
   </header>
 
+  <nav class="dashboard-navigation" aria-label="SmartCampus sections">
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-view="dashboard">Dashboard</button>
+      <button type="button" class="nav-tab" data-view="grievances">Student Grievances</button>
+      <button type="button" class="nav-tab" data-view="assignments">Assignments</button>
+      <button type="button" class="nav-tab" data-view="notes">Study Notes</button>
+      <button type="button" class="nav-tab" data-view="question-papers">Previous Year Papers</button>
+      <button type="button" class="nav-tab" data-view="attendance">Attendance</button>
+      <button type="button" class="nav-tab" data-view="performance">Academic Performance</button>
+      <button type="button" class="nav-tab admin-only hidden" data-view="users">User Management</button>
+    </div>
+    <div class="auth-controls">
+      <form id="loginForm" class="login-form">
+        <label class="sr-only" for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" placeholder="Campus email" required />
+        <label class="sr-only" for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required />
+        <button type="submit" class="btn-primary">Sign in</button>
+        <button type="button" id="registerToggle" class="btn-link">Student registration</button>
+      </form>
+      <div id="signedInState" class="signed-in-state hidden">
+        <span id="signedInLabel"></span>
+        <button type="button" id="logoutBtn" class="btn-secondary">Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <section id="registrationPanel" class="registration-panel hidden" aria-label="Student registration">
+    <form id="registerForm" class="registration-form">
+      <h2>Create student account</h2>
+      <label>Full name<input name="full_name" required minlength="2" maxlength="120" /></label>
+      <label>Campus email<input name="email" type="email" required /></label>
+      <label>Password<input name="password" type="password" required minlength="10" autocomplete="new-password" /></label>
+      <label>Student number<input name="student_number" required /></label>
+      <label>Department<input name="department" required /></label>
+      <label>Semester<input name="semester" type="number" min="1" max="12" required /></label>
+      <div class="registration-actions"><button type="submit" class="btn-primary">Create account</button><button type="button" id="cancelRegister" class="btn-secondary">Cancel</button></div>
+    </form>
+  </section>
+
   <!-- Main Responsive Two-Panel Workspace -->
-  <main class="workspace">
+  <main id="grievancesView" class="workspace">
     <!-- Left Panel: Student Grievance Kiosk -->
     <section class="kiosk-panel card" aria-labelledby="kiosk-title">
       <div class="panel-header">
@@ -416,6 +456,15 @@
     </section>
   </main>
 
+  <section id="academicShell" class="academic-shell hidden" aria-live="polite">
+    <div class="academic-view-heading">
+      <div><p class="section-kicker">SMARTCAMPUS ACADEMICS</p><h2 id="academicTitle">Dashboard</h2></div>
+      <button id="academicRefresh" type="button" class="btn-secondary">Refresh data</button>
+    </div>
+    <p id="academicMessage" class="academic-message" role="status"></p>
+    <div id="academicContent"></div>
+  </section>
+
   <footer class="site-footer">
     <p>SmartCampus – Student Monitoring &amp; Grievance Management System · Powered by FastAPI, SQLite &amp; Scikit-learn ML</p>
   </footer>
@@ -438,5 +487,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="/static/app.js"></script>
+  <script src="/static/academic.js"></script>
 </body>
 </html>
